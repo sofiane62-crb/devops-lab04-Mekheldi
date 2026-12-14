@@ -1,0 +1,30 @@
+
+services:
+  app:
+    build: .
+    image: task-manager:v1
+    ports:
+      - "8080:8000"
+    environment:
+      APP_VERSION: "1.0"
+      DATABASE_URL: postgresql://taskuser:taskpass@db:5432/taskdb
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: taskuser
+      POSTGRES_PASSWORD: taskpass
+      POSTGRES_DB: taskdb
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U taskuser -d taskdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_data:

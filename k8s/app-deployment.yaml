@@ -1,0 +1,27 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: task-manager
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: task-manager
+      tier: application
+  template:
+    metadata:
+      labels:
+        app: task-manager
+        tier: application
+    spec:
+      containers:
+        - name: task-manager
+          image: sofianebz/task-manager:v1
+          ports:
+            - containerPort: 8000
+          env:
+            - name: APP_VERSION
+              value: "1.0"
+            - name: DATABASE_URL
+              value: postgresql://taskuser:taskpass@db:5432/taskdb
